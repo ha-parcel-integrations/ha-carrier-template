@@ -77,6 +77,7 @@ A custom Home Assistant integration that tracks your [Example Carrier](https://e
   Example Carrier tracking code — no consumer account needed
 <!-- <<< variant: auth-byo-key -->
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -92,6 +93,7 @@ Restart Home Assistant if it asks you to.
 ### Manual
 
 Copy `custom_components/example_carrier` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
