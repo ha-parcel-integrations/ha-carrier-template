@@ -37,10 +37,15 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+_PASSWORD_SELECTOR = selector.TextSelector(
+    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+)
+
+
 # TODO(carrier): adjust if the carrier logs in with something other than an
 # e-mail address (a customer number, a phone number).
 _USER_SCHEMA = vol.Schema(
-    {vol.Required(CONF_EMAIL): str, vol.Required(CONF_PASSWORD): str}
+    {vol.Required(CONF_EMAIL): str, vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR}
 )
 
 

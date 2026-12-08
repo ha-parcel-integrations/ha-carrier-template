@@ -39,10 +39,15 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+_PASSWORD_SELECTOR = selector.TextSelector(
+    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+)
+
+
 # TODO(carrier): switch to two fields (client_id/client_secret) if the carrier
 # issues an OAuth client-credentials pair instead of a single key — see the
 # TODO on ExampleCarrierApiClient in api.py.
-_KEY_SCHEMA = vol.Schema({vol.Required(CONF_API_KEY): str})
+_KEY_SCHEMA = vol.Schema({vol.Required(CONF_API_KEY): _PASSWORD_SELECTOR})
 
 
 def normalize_tracking_code(value: str) -> str:
