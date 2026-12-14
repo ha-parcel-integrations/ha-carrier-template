@@ -112,7 +112,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         # wrong one. A bare slug generates without complaint and points every
         # GitHub URL at a repo that does not exist -- the README badge, the HACS
         # install line, manifest.json's documentation/issue_tracker, and the
-        # unrecognised-status issue link the pre-1.0 warnings hang on.
+        # unrecognised-status issue link the unconfirmed-data warnings hang on.
         parser.error(
             f"--slug is the repo name and must start with 'ha-': "
             f"got {args.slug!r}, did you mean 'ha-{args.slug}'?"
