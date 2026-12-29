@@ -137,6 +137,31 @@ async def test_update_raises_when_every_parcel_fails(hass):
         await coordinator._async_update_data()
 
 
+async def test_a_failed_first_fetch_keeps_the_parcel_and_the_polling(hass):
+    """A delivered parcel next to it must not let polling stop."""
+    entry = _entry_with(
+        [{CONF_TRACKING_CODE: DELIVERED_CODE}, {CONF_TRACKING_CODE: ACTIVE_CODE}]
+    )
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+
+    async def _get(code):
+        if code == ACTIVE_CODE:
+            raise ExampleCarrierApiError("HTTP 500")
+        return delivered_sample()
+
+    client.async_get_parcel.side_effect = _get
+    coordinator = ExampleCarrierCoordinator(hass, client, entry)
+
+    # The second poll skips the delivered parcel, so every fetch in it fails.
+    for _ in range(2):
+        data = await coordinator._async_update_data()
+
+        assert [p["barcode"] for p in data] == [ACTIVE_CODE]
+        assert data[0]["status"] == ParcelStatus.UNKNOWN
+        assert coordinator.update_interval is not None
+
+
 async def test_update_reraises_unexpected_exceptions(hass):
     """Only API and network errors are tolerated; a bug must not be swallowed."""
     entry = _entry_with([{CONF_TRACKING_CODE: DELIVERED_CODE}])
@@ -402,6 +427,39 @@ async def test_no_events_for_parcel_first_seen_delivered(hass):
     await coordinator._async_update_data()
     await hass.async_block_till_done()
 
+    assert fired == []
+
+
+async def test_a_failed_first_fetch_does_not_fake_a_delivery(hass):
+    """After a restart, a parcel delivered long ago may fail its first fetch."""
+    entry = _entry_with(
+        [{CONF_TRACKING_CODE: ACTIVE_CODE}, {CONF_TRACKING_CODE: DELIVERED_CODE}]
+    )
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    failing = True
+
+    async def _get(code):
+        if code == ACTIVE_CODE:
+            return active_sample(code)
+        if failing:
+            raise ExampleCarrierApiError("HTTP 500")
+        return delivered_sample(code)
+
+    client.async_get_parcel.side_effect = _get
+    coordinator = ExampleCarrierCoordinator(hass, client, entry)
+
+    fired = []
+    for suffix in ("parcel_registered", "parcel_status_changed", "parcel_delivered"):
+        hass.bus.async_listen(f"{DOMAIN}_{suffix}", lambda e: fired.append(e))
+
+    await coordinator._async_update_data()
+    await coordinator._async_update_data()
+    failing = False
+    await coordinator._async_update_data()
+    await hass.async_block_till_done()
+
+    assert len(coordinator.delivered) == 1
     assert fired == []
 
 
