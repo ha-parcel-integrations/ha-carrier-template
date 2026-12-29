@@ -15,7 +15,7 @@ Three things happen, in this order:
    active for this build, and deleted otherwise. Used for a handful of
    scattered lines that differ, where a whole-file overlay would be overkill.
    Only the ``auth-<none|credentials|byo-key>`` axis is active today; polling
-   is no longer one of these — dynamic polling (see scaffold/CLAUDE.md) is
+   is no longer one of these — dynamic polling (see scaffold/AGENTS.md) is
    unconditional, with nothing left for a build flag to select between.
 3. **Tokens** — ``example_carrier`` / ``ExampleCarrier`` / ``Example Carrier``
    / ``ha-example-carrier`` are replaced in file *contents* and in path names.
@@ -42,7 +42,7 @@ TEMPLATE_ROOT = Path(__file__).resolve().parent.parent
 # instead, so the template's own CI cannot end up in a carrier repo.
 TEMPLATE_ONLY = {
     ".github",
-    "CLAUDE.md",
+    "AGENTS.md",
     "README.md",
     "docs",
     "reports",
@@ -334,7 +334,7 @@ def promote_scaffold(out: Path, scaffold: Path, tags: set[str]) -> None:
     template ran them on itself. The template's own CI lives in its
     ``.github/workflows/template.yml``.
     """
-    for name in ("README.md", "CLAUDE.md"):
+    for name in ("README.md", "AGENTS.md"):
         text = prune_variant_blocks(
             (scaffold / name).read_text(encoding="utf-8"),
             tags,
@@ -376,7 +376,7 @@ def write_todo(out: Path, args: argparse.Namespace) -> list[str]:
         "## Not marked, but still needed",
         "",
         "- [ ] `tests/payloads.py` — real, redacted responses from the carrier",
-        "- [ ] `CLAUDE.md` — the *Carrier-specific notes* section",
+        "- [ ] `AGENTS.md` — the *Carrier-specific notes* section",
         "- [ ] `README.md` — intro, requirements, status table, disclaimer",
         f"- [ ] `custom_components/{args.domain}/brand/icon.png` — still the placeholder",
         "- [ ] Install it in a real Home Assistant and track one real parcel",

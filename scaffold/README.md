@@ -156,7 +156,7 @@ what your tracked parcels are actually doing:
 - A small, fixed per-hub offset is added on top, so not every Example Carrier
   hub out there polls at exactly the same second.
 
-<!-- TODO(carrier): if this carrier's polling diverges from the schedule above (e.g. no delivery window at all, so it always falls into the hot-tier fallback), say so explicitly here — see CLAUDE.md's "Dynamic polling" section for this carrier's specifics. -->
+<!-- TODO(carrier): if this carrier's polling diverges from the schedule above (e.g. no delivery window at all, so it always falls into the hot-tier fallback), say so explicitly here — see AGENTS.md's "Dynamic polling" section for this carrier's specifics. -->
 
 ## Removal
 

@@ -19,7 +19,7 @@ this repo goes wrong:
 | The **template** | `README.md`, this file, `scripts/`, `variants/`, `.github/` | Never copied into a generated repo. |
 
 `scaffold/` is the odd one out: it lives on the template side but everything in
-it is *for* the generated repo. `scaffold/README.md` and `scaffold/CLAUDE.md`
+it is *for* the generated repo. `scaffold/README.md` and `scaffold/AGENTS.md`
 become the new repo's root docs, and `scaffold/github/` becomes its `.github/`.
 
 That last split matters: the generated repo's `validate.yml` runs HACS
@@ -33,7 +33,7 @@ A change to something every carrier shares — the canonical parcel keys, the
 event contract, the sensor set, the sort rules — is a **suite-wide** change:
 
 1. Make it here first, with tests.
-2. Note it in `scaffold/CLAUDE.md` so generated repos carry the reasoning.
+2. Note it in `scaffold/AGENTS.md` so generated repos carry the reasoning.
    Update the user-facing docs in the same change: `scaffold/README.md` (feature
    list, parcel-fields table, a row per service with **every** field, and where
    the value shows up: calendar, sensors). A service field that only reaches
@@ -83,7 +83,7 @@ near-identical copies of a file. Blocks may not nest or overlap —
 `bootstrap.py` raises rather than guessing. `auth-<none|credentials|byo-key>`
 is the only axis active today; the polling axis these markers used to carry
 (`interval-<configurable|fixed>`) was retired when dynamic, status-driven
-polling became unconditional — see scaffold/CLAUDE.md's "Dynamic polling"
+polling became unconditional — see scaffold/AGENTS.md's "Dynamic polling"
 section. The mechanism itself stays, for the next axis that needs it.
 
 When you touch a file the overlay also ships, check whether the overlay copy
