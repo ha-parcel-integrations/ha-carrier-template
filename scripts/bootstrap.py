@@ -110,7 +110,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         # --slug is the *repo* name, but the suite also calls the bare carrier
         # key ("cainiao") a slug, and build plans have been written against the
         # wrong one. A bare slug generates without complaint and points every
-        # GitHub URL at a repo that does not exist -- the README badge, the HACS
+        # GitHub URL at a repo that does not exist -- the README badge, the Marketplace
         # install line, manifest.json's documentation/issue_tracker, and the
         # unrecognised-status issue link the unconfirmed-data warnings hang on.
         parser.error(
