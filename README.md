@@ -67,6 +67,7 @@ placeholder. The load-bearing ones:
 | `api.py` | The request and the response envelope |
 | `const.py` | Endpoint URLs, what you know about the endpoint, and `CAPABILITIES` (which optional contract fields this carrier actually populates — feeds the comparison table on the docs site; a carrier with more than one backend declares `CAPABILITIES_BY_VARIANT` instead — see the comment above it), plus `PENDING_CAPABILITIES` for fields not yet confirmed — the docs site shows those as "awaiting data" rather than "never" |
 | `parcels.py` | `_STATUS_MAP` and the field lookups in `normalize_parcel` |
+| `extra_fields.py` | Every field of a full real response, as published under `extra` or withheld; `docs/api-fields.md` gets a row for each |
 | `config_flow.py` | The credential or API-key fields (`--auth credentials`/`--auth byo-key` only — the account-less variant accepts any non-empty tracking code by design, see `scaffold/AGENTS.md`) |
 | `diagnostics.py` | The carrier's payload field names, in `TO_REDACT` |
 | `device.py` | The carrier's site, as the device's configuration URL |
@@ -90,7 +91,7 @@ by the user on an account-less carrier) and the sensor/event shape they share.
 | `variants/credentials/` | Overlay applied for `--auth credentials` |
 | `variants/byo-key/` | Overlay applied for `--auth byo-key` |
 | `scaffold/` | The generated repo's `README.md`, `AGENTS.md` and `.github/` |
-| `examples/`, `hacs.json`, `pytest.ini`, … | Copied through as-is |
+| `examples/`, `docs/`, `hacs.json`, `pytest.ini`, … | Copied through as-is |
 | `scripts/bootstrap.py` | The generator |
 | `.github/workflows/template.yml` | CI for the template itself |
 

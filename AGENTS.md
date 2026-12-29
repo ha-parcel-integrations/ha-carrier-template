@@ -15,7 +15,7 @@ this repo goes wrong:
 
 | Audience | Files | Rule |
 |---|---|---|
-| The **generated repo** | `custom_components/`, `tests/`, `examples/`, `scaffold/`, `hacs.json`, `pytest.ini`, `requirements-dev.txt`, `LICENSE`, `.gitignore` | Written as if it were already the carrier's own repo. No mention of "the template". |
+| The **generated repo** | `custom_components/`, `tests/`, `examples/`, `docs/`, `scaffold/`, `hacs.json`, `pytest.ini`, `requirements-dev.txt`, `LICENSE`, `.gitignore` | Written as if it were already the carrier's own repo. No mention of "the template". |
 | The **template** | `README.md`, this file, `scripts/`, `variants/`, `.github/` | Never copied into a generated repo. |
 
 `scaffold/` is the odd one out: it lives on the template side but everything in

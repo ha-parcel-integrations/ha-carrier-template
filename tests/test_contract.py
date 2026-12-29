@@ -27,7 +27,7 @@ CANONICAL_KEYS = [
     "weight",
     "dimensions",
     "history",
-    "raw",
+    "extra",
 ]
 
 

@@ -31,6 +31,7 @@ from .const import (
     TRACKING_URL,
     ParcelStatus,
 )
+from .extra_fields import build_extra
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -171,8 +172,7 @@ def build_history(
     """Build the canonical ``history`` list from the carrier's event list.
 
     Each entry is ``{timestamp, status, raw_status}`` — identical across all
-    suite carriers, and top-level (not under ``raw``) so it survives the
-    aggregator's ``strip_raw()``. ``raw_status`` is the carrier's own text, or
+    suite carriers. ``raw_status`` is the carrier's own text, or
     its event code when the API has no human-readable text. Sorted oldest →
     newest and capped to the most recent ``max_events``.
 
@@ -311,7 +311,7 @@ def is_pickup(
 
 
 def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
-    """Return a carrier-agnostic parcel dict with the payload under ``raw``.
+    """Return a carrier-agnostic parcel dict, with other useful fields in ``extra``.
 
     TODO(carrier): this function is the heart of a carrier integration — rewrite
     the field lookups for the real payload. The **keys of the returned dict are
@@ -335,6 +335,7 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
     * ``contents`` stays ``None`` unless the payload carries a real item text
       (run it through :func:`.contents.clean_contents` / ``join_contents``); the
       coordinator overlays the user's own value on top.
+    * ``extra`` comes from :mod:`.extra_fields`; never put a field in it here.
     """
     tracking_code = raw.get("trackingNumber")
     status_code = raw.get("statusCode")
@@ -378,7 +379,7 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
             dimensions.get("length"), dimensions.get("width"), dimensions.get("height")
         ),
         "history": build_history(raw.get("events")) if include_history else None,
-        "raw": raw,
+        "extra": build_extra(raw),
     }
 
 

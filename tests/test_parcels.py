@@ -180,7 +180,7 @@ CANONICAL_KEYS = [
     "weight",
     "dimensions",
     "history",
-    "raw",
+    "extra",
 ]
 
 
@@ -323,11 +323,6 @@ def test_normalize_blank_fields_become_none():
     parcel = normalize_parcel(raw)
     assert parcel["sender"] is None
     assert parcel["receiver"] is None
-
-
-def test_normalize_keeps_raw_payload():
-    raw = active_sample()
-    assert normalize_parcel(raw)["raw"] is raw
 
 
 def test_normalize_falls_back_to_status_code_without_text():

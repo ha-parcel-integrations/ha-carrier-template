@@ -160,7 +160,7 @@ def test_copy_tree_leaves_local_state_behind(tmp_path):
     (src / ".ruff_cache").mkdir()
     (src / "custom_components").mkdir()
     (src / "custom_components" / "const.py").write_text("DOMAIN = 'x'\n")
-    (src / "docs").mkdir()
+    (src / "reports").mkdir()
     (src / ".DS_Store").write_text("junk")
 
     dst = tmp_path / "dst"
@@ -172,19 +172,33 @@ def test_copy_tree_leaves_local_state_behind(tmp_path):
 
 
 def test_copy_tree_skips_template_only_at_the_root_only(tmp_path):
-    """A nested ``docs/`` belongs to the carrier; the root one is the template's."""
+    """A nested ``scripts/`` belongs to the carrier; the root one is the template's."""
     src = tmp_path / "src"
-    (src / "docs").mkdir(parents=True)
-    (src / "docs" / "template.md").write_text("template")
-    (src / "custom_components" / "docs").mkdir(parents=True)
-    (src / "custom_components" / "docs" / "carrier.md").write_text("carrier")
+    (src / "scripts").mkdir(parents=True)
+    (src / "scripts" / "template.md").write_text("template")
+    (src / "custom_components" / "scripts").mkdir(parents=True)
+    (src / "custom_components" / "scripts" / "carrier.md").write_text("carrier")
 
     dst = tmp_path / "dst"
     dst.mkdir()
     copy_tree(src, dst, skip_template_only=True)
 
-    assert not (dst / "docs").exists()
-    assert (dst / "custom_components" / "docs" / "carrier.md").read_text() == "carrier"
+    assert not (dst / "scripts").exists()
+    assert (
+        dst / "custom_components" / "scripts" / "carrier.md"
+    ).read_text() == "carrier"
+
+
+def test_copy_tree_ships_the_field_document(tmp_path):
+    src = tmp_path / "src"
+    (src / "docs").mkdir(parents=True)
+    (src / "docs" / "api-fields.md").write_text("fields")
+
+    dst = tmp_path / "dst"
+    dst.mkdir()
+    copy_tree(src, dst, skip_template_only=True)
+
+    assert (dst / "docs" / "api-fields.md").read_text() == "fields"
 
 
 def test_generated_repo_wires_its_domain_into_the_suite_automation(tmp_path):

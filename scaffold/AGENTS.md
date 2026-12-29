@@ -258,6 +258,7 @@ repo's own `AGENTS.md` — not a generator flag.
 | `api.py` (HTTP client, error types; `account/` and `tracking/` packages instead when a repo has two sources) | **yes** |
 | `const.py` (domain, URLs, `ParcelStatus`, option keys) | partly (URLs) |
 | `parcels.py` (status map, `normalize_parcel`, history, sort, filters — pure, no I/O) | partly (the status map, `normalize_parcel`) |
+| `extra_fields.py` (`EXTRA_FIELDS`, `WITHHELD_FIELDS`) | partly (the two sets) |
 | `coordinator.py` (fetch, cache, event firing) | mostly not |
 | `config_flow.py` | partly (code validation; key/credential validation on `--auth byo-key`/`credentials`) |
 | `sensor.py` / `button.py` / `calendar.py` / `device_trigger.py` | no |
@@ -273,8 +274,25 @@ stays unit-testable without Home Assistant. Config: `ConfigEntry.runtime_data`
 loop (one bad parcel doesn't fail the poll) but **not** around the whole update
 (the coordinator wraps that). Entities: `has_entity_name` + `translation_key`,
 `icons.json`, translated units, `_attr_attribution`, `_unrecorded_attributes` on
-anything with a parcel list or `raw`. Over-redact diagnostics — they get pasted
+anything with a parcel list or `extra`. Over-redact diagnostics — they get pasted
 into public issues.
+
+## `extra` is an allowlist
+
+`extra` is flat and holds only what the parcel contract has no field for.
+`extra_fields.py` places every known response field in `EXTRA_FIELDS` or
+`WITHHELD_FIELDS`. A field is published only when it is about the parcel or its
+delivery, not personal, and useful in an automation. Codes that open or sign in
+to something and live coordinates never are. A field other carriers have too
+gets the shared name; one only this carrier has keeps its own in snake_case,
+with its value untouched. Empty fields are left out.
+
+One in neither set is logged once, by name only. Placing a field means changing
+the set and its row in `docs/api-fields.md`; a test compares the two. The
+coordinator keeps the full responses (`payloads`) for diagnostics. Compare both
+sets with a full real response before a release, or every user gets that
+warning. The rules and the shared names are in
+[`EXTRA_FIELDS.md`](https://github.com/ha-parcel-integrations/.github/blob/main/EXTRA_FIELDS.md).
 
 ## Parcel contents
 
@@ -313,7 +331,7 @@ into public issues.
   itself fills it (a user label counts); user-supplied text alone is not one.
   A carrier's generic text ("Consumer goods") maps to `None`: pass a
   `CONTENTS_FILLER` frozenset of casefolded strings to `clean_contents` rather
-  than filtering by hand. The carrier's own field stays untouched in `raw`.
+  than filtering by hand. Say so in the field's row in `docs/api-fields.md`.
 
 `contents` is free text about what someone bought: it is in `TO_REDACT`, and no
 test or fixture carries a real value. A change to `contents` alone fires no

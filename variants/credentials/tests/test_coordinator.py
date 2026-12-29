@@ -369,3 +369,17 @@ async def test_a_parcel_without_a_barcode_gets_no_user_contents(hass):
     data = await coordinator._async_update_data()
 
     assert data[0]["contents"] is None
+
+
+async def test_unknown_fields_are_reported_and_kept_for_diagnostics(hass, caplog):
+    entry = _entry()
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    client.async_get_parcels.return_value = [{**active_sample(), "brandNew": 1}]
+    coordinator = ExampleCarrierCoordinator(hass, client, entry)
+
+    data = await coordinator._async_update_data()
+
+    assert "brandNew" in caplog.text
+    assert "brandNew" not in data[0]["extra"]
+    assert coordinator.payloads[0]["brandNew"] == 1

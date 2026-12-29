@@ -21,11 +21,15 @@ async def test_diagnostics_redacts_and_counts(hass):
             "receiver": "Jane Doe",
             "contents": "Running shoes",
             "status": "out_for_delivery",
-            "raw": {
-                "trackingNumber": "EXAMPLE123456",
-                "recipient": "Jane Doe",
-                "deliveryAddress": {"city": "Rotterdam", "street": "Coolsingel 1"},
-            },
+            "extra": {"service_type": "HOME"},
+        }
+    ]
+    entry.runtime_data.coordinator.payloads = [
+        {
+            "trackingNumber": "EXAMPLE123456",
+            "recipient": "Jane Doe",
+            "deliveryAddress": {"city": "Rotterdam", "street": "Coolsingel 1"},
+            "serviceType": "HOME",
         }
     ]
     entry.runtime_data.coordinator.delivered = []
@@ -48,8 +52,15 @@ async def test_diagnostics_redacts_and_counts(hass):
     assert result["incoming"][0]["barcode"] == "**REDACTED**"
     assert result["incoming"][0]["receiver"] == "**REDACTED**"
     assert result["incoming"][0]["contents"] == "**REDACTED**"
-    assert result["incoming"][0]["raw"]["recipient"] == "**REDACTED**"
-    assert result["incoming"][0]["raw"]["deliveryAddress"] == "**REDACTED**"
+    # the full response, not just the published selection, is in the download
+    assert result["payloads"] == [
+        {
+            "trackingNumber": "**REDACTED**",
+            "recipient": "**REDACTED**",
+            "deliveryAddress": "**REDACTED**",
+            "serviceType": "HOME",
+        }
+    ]
     # non-identifying fields survive, or the diagnostics would be useless
     assert result["incoming"][0]["status"] == "out_for_delivery"
 

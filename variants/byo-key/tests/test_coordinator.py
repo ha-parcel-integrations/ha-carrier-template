@@ -711,3 +711,17 @@ async def test_user_contents_reaches_the_delivered_list_and_events(hass):
 
     assert coordinator.delivered[0]["contents"] == "Running shoes"
     assert delivered[0].data["contents"] == "Running shoes"
+
+
+async def test_unknown_fields_are_reported_and_kept_for_diagnostics(hass, caplog):
+    entry = _entry_with([{CONF_TRACKING_CODE: ACTIVE_CODE}])
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    client.async_get_parcel.return_value = {**active_sample(), "brandNew": 1}
+    coordinator = ExampleCarrierCoordinator(hass, client, entry)
+
+    data = await coordinator._async_update_data()
+
+    assert "brandNew" in caplog.text
+    assert "brandNew" not in data[0]["extra"]
+    assert coordinator.payloads[0]["brandNew"] == 1

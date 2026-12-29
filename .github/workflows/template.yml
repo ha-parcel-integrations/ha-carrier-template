@@ -108,12 +108,13 @@ jobs:
       - name: Template-only files did not leak
         working-directory: ${{ runner.temp }}/generated
         run: |
-          for path in scaffold variants scripts docs; do
+          for path in scaffold variants scripts; do
             if [ -e "$path" ]; then
               echo "::error::$path should not be in a generated repo"
               exit 1
             fi
           done
+          test -f docs/api-fields.md
           test -f .github/workflows/validate.yml
           test ! -f .github/workflows/template.yml
 

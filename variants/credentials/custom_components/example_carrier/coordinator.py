@@ -35,6 +35,7 @@ from .const import (
     ParcelStatus,
 )
 from .contents import ContentsStore, normalize_code
+from .extra_fields import warn_unknown_fields
 from .parcels import apply_delivered_filter, normalize_parcel, sort_parcels_by_ts
 
 _LOGGER = logging.getLogger(__name__)
@@ -150,6 +151,8 @@ class ExampleCarrierCoordinator(DataUpdateCoordinator[list[dict]]):
         # included: update_contents asks which account a code belongs to.
         self.known_codes: frozenset[str] = frozenset()
         self.delivered: list[dict] = []
+        # The last poll's responses, see ``payloads``.
+        self._payloads: list[dict] = []
         # id(published parcel) -> the barcode its contents are stored under,
         # rebuilt every poll.
         self._parcel_codes: dict[int, str] = {}
@@ -175,6 +178,11 @@ class ExampleCarrierCoordinator(DataUpdateCoordinator[list[dict]]):
         self._cached_device_id: str | None = None
         # Timestamp of the last successful poll (diagnostic sensor).
         self.last_success_time: datetime | None = None
+
+    @property
+    def payloads(self) -> list[dict]:
+        """Return the full responses, for diagnostics only: ``extra`` is a selection."""
+        return self._payloads
 
     def _apply_contents(self, parcel: dict, code: str) -> dict:
         """Put the user's own contents text over the carrier's, when there is one."""
@@ -280,6 +288,9 @@ class ExampleCarrierCoordinator(DataUpdateCoordinator[list[dict]]):
                 "Example Carrier rate-limited (429)", retry_after=retry_after
             ) from err
         self._consecutive_429 = 0
+        self._payloads = raws
+        for raw in raws:
+            warn_unknown_fields(raw)
 
         include_history = self._include_history
         normalized = [

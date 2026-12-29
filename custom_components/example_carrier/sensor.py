@@ -162,7 +162,7 @@ class ExampleCarrierParcelSensor(
     _attr_has_entity_name = True
     _attr_translation_key = "parcel"
     _attr_attribution = ATTRIBUTION
-    _unrecorded_attributes = frozenset({"raw", "history"})
+    _unrecorded_attributes = frozenset({"extra", "history"})
 
     def __init__(
         self, coordinator: ExampleCarrierCoordinator, entry: ConfigEntry, barcode: str

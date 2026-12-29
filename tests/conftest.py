@@ -5,7 +5,7 @@ import sys
 import pytest
 from pytest_homeassistant_custom_component.plugins import hass  # noqa: F401
 
-from custom_components.example_carrier import parcels
+from custom_components.example_carrier import extra_fields, parcels
 
 
 @pytest.fixture(autouse=True)
@@ -15,13 +15,13 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 @pytest.fixture(autouse=True)
 def reset_one_shot_warnings():
-    """Clear the "already warned this session" set between tests.
+    """Clear the "already warned this session" sets between tests.
 
-    ``parcels._unmapped_statuses_logged`` is module-level, so without this a
-    test's one-shot-warning assertion would depend on which test already
-    triggered that status code first.
+    They are module-level, so without this a test's one-shot-warning assertion
+    would depend on which test already triggered that status code or field first.
     """
     parcels._unmapped_statuses_logged.clear()
+    extra_fields._unknown_fields_logged.clear()
 
 
 if sys.platform == "win32":

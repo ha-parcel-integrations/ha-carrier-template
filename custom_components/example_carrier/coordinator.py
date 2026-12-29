@@ -35,6 +35,7 @@ from .const import (
     ParcelStatus,
 )
 from .contents import ContentsStore
+from .extra_fields import warn_unknown_fields
 from .parcels import apply_delivered_filter, normalize_parcel, sort_parcels_by_ts
 
 _LOGGER = logging.getLogger(__name__)
@@ -201,6 +202,11 @@ class ExampleCarrierCoordinator(DataUpdateCoordinator[list[dict]]):
         # Timestamp of the last successful poll (diagnostic sensor).
         self.last_success_time: datetime | None = None
 
+    @property
+    def payloads(self) -> list[dict]:
+        """Return the full responses, for diagnostics only: ``extra`` is a selection."""
+        return list(self._raw_cache.values())
+
     def _apply_contents(self, parcel: dict, code: object) -> dict:
         """Put the user's own contents text over the carrier's, when there is one."""
         user_value = self.contents_store.get(code)
@@ -362,6 +368,7 @@ class ExampleCarrierCoordinator(DataUpdateCoordinator[list[dict]]):
             # payloads; fall back to the code we asked for so the sensor keeps
             # its key.
             result.setdefault("trackingNumber", code)
+            warn_unknown_fields(result)
             self._raw_cache[code] = result
             raws_by_code[code] = result
 

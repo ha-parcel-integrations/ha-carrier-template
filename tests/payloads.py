@@ -32,6 +32,7 @@ def delivered_sample(code: str = DELIVERED_CODE) -> dict:
         "deliveredAt": "2026-04-29T13:12:42Z",
         "estimatedDelivery": {"from": None, "to": None},
         "pickupPoint": None,
+        "serviceType": "HOME",
         "weightKg": 1.25,
         "dimensionsCm": {"length": 30, "width": 20, "height": 10},
         "events": [
