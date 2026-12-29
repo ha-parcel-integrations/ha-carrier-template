@@ -287,9 +287,19 @@ to something and live coordinates never are. A field other carriers have too
 gets the shared name; one only this carrier has keeps its own in snake_case,
 with its value untouched. Empty fields are left out.
 
-One in neither set is logged once, by name only. Placing a field means changing
-the set and its row in `docs/api-fields.md`; a test compares the two. The
-coordinator keeps the full responses (`payloads`) for diagnostics. Compare both
+One in neither set is logged once, by name only.
+
+**Keep `docs/api-fields.md` current, in the same commit**, when:
+
+- the carrier sends a field or value we did not know;
+- a field moves between the two sets or gets another name in `extra`;
+- the integration starts or stops using a field;
+- a real response confirms a type.
+
+A test compares the field names, the `extra` names and the headings. It does not
+notice a stale *Type*, *Used by* or *Why*, so check those yourself.
+
+The coordinator keeps the full responses (`payloads`) for diagnostics. Compare both
 sets with a full real response before a release, or every user gets that
 warning. The rules and the shared names are in
 [`EXTRA_FIELDS.md`](https://github.com/ha-parcel-integrations/.github/blob/main/EXTRA_FIELDS.md).
